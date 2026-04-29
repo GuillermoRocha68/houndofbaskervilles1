@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: The Hound of Baskervilles</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for PDF graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts for 1920s typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --sepia-light: #F4EBE1;
+            --sepia-dark: #2C1A12;
+            --gold-accent: #8B6914;
+            --vintage-red: #8B0000;
+            --vintage-green: #2E4C3B;
+        }
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--sepia-light);
+            color: var(--sepia-dark);
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.05"/></svg>');
+        }
+        h1, h2, h3, .vintage-title {
+            font-family: 'Playfair Display', serif;
+            color: var(--sepia-dark);
+        }
+        .activity-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .activity-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .vintage-input {
+            background-color: transparent;
+            border: none;
+            border-bottom: 2px solid var(--sepia-dark);
+            border-radius: 0;
+            padding: 4px 8px;
+            font-family: 'Lora', serif;
+            color: var(--sepia-dark);
+            transition: border-color 0.3s;
+        }
+        .vintage-input:focus {
+            outline: none;
+            border-bottom: 2px solid var(--gold-accent);
+        }
+        .vintage-textarea {
+            background-color: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--sepia-dark);
+            border-radius: 4px;
+            padding: 10px;
+            width: 100%;
+            font-family: 'Lora', serif;
+        }
+        .vintage-button {
+            background-color: var(--sepia-dark);
+            color: var(--sepia-light);
+            border: 2px solid var(--gold-accent);
+            padding: 8px 16px;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .vintage-button:hover:not(:disabled) {
+            background-color: var(--gold-accent);
+            color: white;
+        }
+        .vintage-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* Dark calendar icon style */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(10%) sepia(20%) saturate(1000%) hue-rotate(330deg) brightness(20%) contrast(100%);
+            cursor: pointer;
+        }
+        .correct-answer { border-bottom: 2px solid var(--vintage-green) !important; background-color: rgba(46, 76, 59, 0.1); }
+        .incorrect-answer { border-bottom: 2px solid var(--vintage-red) !important; background-color: rgba(139, 0, 0, 0.1); }
+        .feedback-text { font-size: 0.85em; font-style: italic; margin-top: 4px; display: block; }
+        .text-green { color: var(--vintage-green); }
+        .text-red { color: var(--vintage-red); }
+        
+        /* Progress Bar */
+        #progress-container { width: 100%; background-color: #d3c4b1; border: 1px solid var(--sepia-dark); height: 10px; border-radius: 5px; overflow: hidden;}
+        #progress-bar { width: 0%; height: 100%; background-color: var(--gold-accent); transition: width 0.3s ease; }
+
+        /* Print/PDF Specific Styles */
+        #pdf-container { background-color: white; color: black; padding: 40px; font-family: 'Lora', serif; }
+        .pdf-header { text-align: center; border-bottom: 2px solid #2C1A12; padding-bottom: 20px; margin-bottom: 30px; }
+        .pdf-whatsapp-note { font-weight: bold; color: #8B0000; font-size: 1.1em; margin-bottom: 15px; }
+        .pdf-chart-container { width: 300px; height: 300px; margin: 20px auto; }
+        .pdf-section { margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 15px; }
+        .pdf-question { font-weight: bold; margin-top: 10px; }
+        .pdf-answer { background-color: #f9f9f9; padding: 5px 10px; border-left: 3px solid #8B6914; margin-top: 5px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto border-4 border-double border-[#2C1A12] p-6 md:p-10 shadow-2xl relative bg-opacity-90 bg-[#F4EBE1]">
+        
+        <!-- Header -->
+        <header class="text-center mb-8 border-b-2 border-[#2C1A12] pb-6">
+            <h1 class="text-3xl md:text-5xl mb-2 font-bold uppercase tracking-wider">Mr. Rocha’s English Class</h1>
+            <h2 class="text-xl md:text-2xl text-[#8B6914] italic">The Hound of the Baskervilles</h2>
+            <p class="mt-2 text-sm">Interactive Worksheet</p>
+        </header>
+
+        <!-- User Info -->
+        <div class="flex flex-col md:flex-row justify-between mb-8 gap-4 bg-white bg-opacity-40 p-4 border border-[#2C1A12] rounded">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-user text-xl"></i>
+                <input type="text" id="studentName" placeholder="Enter your full name" class="vintage-input w-full md:w-64" required>
+            </div>
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-calendar text-xl"></i>
+                <input type="date" id="studentDate" class="vintage-input w-full md:w-48" required>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="mb-8">
+            <div class="flex justify-between text-sm font-bold mb-1">
+                <span>Progress</span>
+                <span id="progress-text">0%</span>
+            </div>
+            <div id="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="worksheet-content">
+            
+            <!-- Activity 1 -->
+            <div class="activity-section active" id="sec-1">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 1: Reading & Listening</h3>
+                <p class="mb-4">Dr. Mortimer has read a newspaper article to Sherlock Holmes and Mr. Watson about the death of Sir Charles Baskerville, a rich landowner. Now he gives his opinion of what happened.</p>
+                
+                <div class="bg-[#e8dac7] p-4 rounded mb-6 flex items-center gap-4 border border-[#2C1A12]">
+                    <i class="fa-solid fa-headphones text-2xl text-[#8B6914]"></i>
+                    <audio src="audio1.mp3" controls class="w-full"></audio>
+                    <span class="text-xs italic">(audio1.mp3)</span>
+                </div>
+
+                <div class="h-64 overflow-y-auto pr-4 mb-6 text-sm leading-relaxed border-l-4 border-[#8B6914] pl-4 italic bg-white bg-opacity-30 p-2" id="reading-text">
+                    <p class="font-bold text-center mb-2">THE HOUND OF THE BASKERVILLES (1902)<br>Arthur Conan Doyle</p>
+                    <p>Dr. Mortimer refolded his paper and replaced it in his pocket.</p>
+                    <p>“Those are the public facts, Mr Holmes, in connection with the death of Sir Charles Baskerville.”</p>
+                    <p>“I must thank you,” said Sherlock Holmes, “for calling my attention to a case which certainly presents some features of interest. This article, you say, contains all the public facts?”</p>
+                    <p>“It does.”</p>
+                    <p>“Then let me have the private ones.”</p>
+                    <p>“In doing so,” said Dr. Mortimer, “I am telling that which I have not confided to anyone. My motive for withholding it from the coroner’s inquiry is that a man of science shrinks from placing himself in the public position of seeming to endorse a popular superstition. I thought that I was justified in telling rather less than I knew, since no practical good could result from it, but with you there is no reason why I should not be perfectly frank.</p>
+                    <p>“The moor is very sparsely inhabited, and those who live near each other are thrown very much together. For this reason I saw a good deal of Sir Charles Baskerville. Sir Charles was a retiring man, but the chance of his illness brought us together, and a common interest in science kept us so.</p>
+                    <p>“Within the last few months it became increasingly plain to me that Sir Charles’s nervous system was strained to breaking point. He had taken this legend which I have read you exceedingly to heart – so much so that, although he would walk in his own grounds, nothing would induce him to go out upon the moor at night. The idea of some ghastly presence constantly haunted him, and he asked me whether I had on my medical journeys at night ever seen any strange creature or heard the baying of a hound.</p>
+                    <p>“I can remember driving up to his house in the evening three weeks before the fatal event. He chanced to be at his hall door. I was standing in front of him, when I saw his eyes fix themselves over my shoulder and stare past me with an expression of the most dreadful horror. I whisked round and had just time to catch a glimpse of something which I took to be a large black animal passing at the head of the drive. So excited and alarmed was he that I was compelled to go down to the spot where the animal had been and look around for it. It was gone, and the incident appeared to make the worst impression upon his mind. I stayed with him all evening, and it was on that occasion that he confided to my keeping that narrative which I read to you when first I came.</p>
+                    <p>“On the night of Sir Charles’s death, Barrymore the butler, who made the discovery, sent Perkins the groom on horseback to me, and I was able to reach Baskerville Hall within an hour of the event. I checked all the facts which were mentioned at the inquest... Sir Charles lay on his face, and his features twisted with some strong emotion to such an extent that I could hardly have sworn to his identity. There was certainly no physical injury of any kind. But one false statement was made by Barrymore at the inquest. He said that there were no traces upon the ground round the body. He did not observe any. But I did – some little distance off, but fresh and clear.”</p>
+                    <p>“Footprints?”</p>
+                    <p>“Footprints.”</p>
+                    <p>“A man’s or a woman’s?”</p>
+                    <p>Dr. Mortimer looked strangely at us for an instant, and his voice sank almost to a whisper as he answered.</p>
+                    <p>“Mr. Holmes, they were the footprints of a gigantic hound!”</p>
+                </div>
+
+                <p class="font-bold mb-4">Read the text again. Answer the questions. (Graded based on key concepts)</p>
+                <div class="space-y-4" id="act1-questions">
+                    <div>
+                        <label class="block mb-1">1. What did Dr. Mortimer and Sir Charles Baskerville have in common?</label>
+                        <input type="text" id="a1q1" class="vintage-input w-full" data-answer="science">
+                        <span class="feedback-text" id="fb-a1q1"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">2. Why was Sir Charles afraid to walk outside of his garden at night?</label>
+                        <input type="text" id="a1q2" class="vintage-input w-full" data-answer="legend|ghastly|hound">
+                        <span class="feedback-text" id="fb-a1q2"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">3. What did Dr. Mortimer think he saw outside Sir Charles’s house?</label>
+                        <input type="text" id="a1q3" class="vintage-input w-full" data-answer="animal|hound|creature|black">
+                        <span class="feedback-text" id="fb-a1q3"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">4. What did Dr. Mortimer initially think of Sir Charles’s belief in the legend?</label>
+                        <input type="text" id="a1q4" class="vintage-input w-full" data-answer="trivial|superstition|nonsense">
+                        <span class="feedback-text" id="fb-a1q4"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">5. How many sets of footprints were near the body?</label>
+                        <input type="text" id="a1q5" class="vintage-input w-full" data-answer="footprints|hound|two">
+                        <span class="feedback-text" id="fb-a1q5"></span>
+                    </div>
+                </div>
+
+                <!-- Left aligned check answers button -->
+                <div class="mt-6 flex justify-start">
+                    <button id="btn-chk-1" class="vintage-button" onclick="checkActivity(1, 'keyword', this)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- Activity 2 -->
+            <div class="activity-section" id="sec-2">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 2: Critical Thinking</h3>
+                <p class="mb-4">Answer the questions. Give reasons and examples from the text. <br><span class="text-xs italic">(Open-ended, instructor will review)</span></p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block mb-2 font-bold">1. Why didn’t Dr. Mortimer give his opinion at the coroner’s enquiry?</label>
+                        <textarea id="a2q1" rows="3" class="vintage-textarea"></textarea>
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-bold">2. Why do you think Sir Charles’s “features twisted with some strong emotion”?</label>
+                        <textarea id="a2q2" rows="3" class="vintage-textarea"></textarea>
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-bold">3. When did Dr. Mortimer start to believe in the legend?</label>
+                        <textarea id="a2q3" rows="3" class="vintage-textarea"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity 3 -->
+            <div class="activity-section" id="sec-3">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 3: Vocabulary</h3>
+                
+                <details class="mb-6 bg-white bg-opacity-40 border border-[#2C1A12] rounded p-2">
+                    <summary class="font-bold cursor-pointer text-[#8B6914] hover:text-[#2C1A12] transition-colors p-2">
+                        <i class="fa-solid fa-book-open mr-2"></i>Show / Hide Glossary
+                    </summary>
+                    <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mt-2 border-t border-[#ccc]">
+                        <p><strong>confide:</strong> to tell something secret or personal to someone who you trust</p>
+                        <p><strong>endorse:</strong> to make a public statement of your approval or support</p>
+                        <p><strong>justified:</strong> to give or to be a good reason for</p>
+                        <p><strong>sparse:</strong> small in numbers or amount, often spread over a large area</p>
+                        <p><strong>haunt:</strong> if an unpleasant memory haunts you, you think about it often</p>
+                        <p><strong>glimpse:</strong> a look at something or someone for a very short time</p>
+                        <p><strong>tragedy:</strong> something very sad that happens, usually involving death</p>
+                        <p><strong>trivial:</strong> small and not important</p>
+                        <p><strong>butler:</strong> the most important male servant in a house</p>
+                        <p><strong>inquest:</strong> an official process to discover the cause of someone’s death</p>
+                    </div>
+                </details>
+
+                <p class="font-bold mb-4">Complete the sentences with the correct words from the glossary in the correct form.</p>
+                <div class="space-y-4 leading-loose text-lg" id="act3-questions">
+                    <div>
+                        1. By the time war was declared in 1914, most British people believed that fighting was 
+                        <input type="text" id="a3q1" class="vintage-input w-32 text-center" data-answer="justified"> .
+                        <span class="feedback-text" id="fb-a3q1"></span>
+                    </div>
+                    <div>
+                        2. <input type="text" id="a3q2" class="vintage-input w-32 text-center" data-answer="butlers"> 
+                        were more important than cooks and cleaners in early 20th century households.
+                        <span class="feedback-text" id="fb-a3q2"></span>
+                    </div>
+                    <div>
+                        3. Britain was much more <input type="text" id="a3q3" class="vintage-input w-32 text-center" data-answer="sparsely"> 
+                        populated in the early 20th century than it is now.
+                        <span class="feedback-text" id="fb-a3q3"></span>
+                    </div>
+                    <div>
+                        4. When Queen Victoria died in 1901, people stood in the streets to get a last 
+                        <input type="text" id="a3q4" class="vintage-input w-32 text-center" data-answer="glimpse"> of her body.
+                        <span class="feedback-text" id="fb-a3q4"></span>
+                    </div>
+                    <div>
+                        5. Local historians often use reports from coroners’ 
+                        <input type="text" id="a3q5" class="vintage-input w-32 text-center" data-answer="inquests"> 
+                        to find out more about how people died.
+                        <span class="feedback-text" id="fb-a3q5"></span>
+                    </div>
+                    <div>
+                        6. The sinking of the Titanic in 1912, was a 
+                        <input type="text" id="a3q6" class="vintage-input w-32 text-center" data-answer="tragedy"> 
+                        in which many people lost their lives.
+                        <span class="feedback-text" id="fb-a3q6"></span>
+                    </div>
+                </div>
+
+                <!-- Left aligned check answers button -->
+                <div class="mt-6 flex justify-start">
+                    <button id="btn-chk-3" class="vintage-button" onclick="checkActivity(3, 'exact', this)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- Activity 4 -->
+            <div class="activity-section" id="sec-4">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 4: Listening Order</h3>
+                
+                <div class="bg-[#e8dac7] p-4 rounded mb-6 flex items-center gap-4 border border-[#2C1A12]">
+                    <i class="fa-solid fa-headphones text-2xl text-[#8B6914]"></i>
+                    <audio src="audio2.mp3" controls class="w-full"></audio>
+                    <span class="text-xs italic">(audio2.mp3)</span>
+                </div>
+
+                <p class="font-bold mb-4">Listen to the next part of the story. Put the words in the order you hear them. There are two words that you do not hear.</p>
+                <p class="mb-4 text-sm bg-white bg-opacity-50 p-2 rounded border border-[#ccc]">
+                    <strong>Words:</strong> assure, prisoner, conspiracy, safe, harmful, shadows, plot, signal
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="act4-questions">
+                    <!-- Dropdowns for order -->
+                    <script>
+                        const words = ["assure", "prisoner", "conspiracy", "safe", "harmful", "shadows", "plot", "signal"];
+                        // Expected logical sequence for Baskervilles context: shadows, signal, safe, prisoner, plot, conspiracy
+                        const expectedAct4 = ["shadows", "signal", "safe", "prisoner", "plot", "conspiracy"];
+                        
+                        for(let i=1; i<=6; i++) {
+                            document.write(`
+                            <div class="flex items-center gap-2">
+                                <label class="font-bold w-6">${i}.</label>
+                                <select id="a4q${i}" class="vintage-input w-full bg-white bg-opacity-40" data-answer="${expectedAct4[i-1]}">
+                                    <option value="">-- Select Word --</option>
+                                    ${words.map(w => `<option value="${w}">${w}</option>`).join('')}
+                                </select>
+                            </div>
+                            <span class="feedback-text col-span-1 sm:col-span-2 mt-0 pt-0" id="fb-a4q${i}"></span>
+                            `);
+                        }
+                    </script>
+                </div>
+
+                <!-- Left aligned check answers button -->
+                <div class="mt-6 flex justify-start">
+                    <button id="btn-chk-4" class="vintage-button" onclick="checkActivity(4, 'exact', this)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- Activity 5 -->
+            <div class="activity-section" id="sec-5">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 5: Listening Comprehension</h3>
+                <p class="mb-4 italic">Listen again (audio2) and answer the questions.</p>
+                
+                <div class="bg-[#e8dac7] p-4 rounded mb-6 flex items-center gap-4 border border-[#2C1A12]">
+                    <i class="fa-solid fa-headphones text-2xl text-[#8B6914]"></i>
+                    <audio src="audio2.mp3" controls class="w-full"></audio>
+                    <span class="text-xs italic">(audio2.mp3)</span>
+                </div>
+                
+                <div class="space-y-4" id="act5-questions">
+                    <div>
+                        <label class="block mb-1">1. What is causing the shadows?</label>
+                        <input type="text" id="a5q1" class="vintage-input w-full" data-answer="candle|light|fire|lamp">
+                        <span class="feedback-text" id="fb-a5q1"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">2. What type of light does Watson see?</label>
+                        <input type="text" id="a5q2" class="vintage-input w-full" data-answer="candle|lamp">
+                        <span class="feedback-text" id="fb-a5q2"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">3. How long has Barrymore’s family worked for the Baskerville family?</label>
+                        <input type="text" id="a5q3" class="vintage-input w-full" data-answer="generations|years|long">
+                        <span class="feedback-text" id="fb-a5q3"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">4. Who is Eliza?</label>
+                        <input type="text" id="a5q4" class="vintage-input w-full" data-answer="wife|barrymore">
+                        <span class="feedback-text" id="fb-a5q4"></span>
+                    </div>
+                    <div>
+                        <label class="block mb-1">5. What do the two lights signify?</label>
+                        <input type="text" id="a5q5" class="vintage-input w-full" data-answer="signal|safe">
+                        <span class="feedback-text" id="fb-a5q5"></span>
+                    </div>
+                </div>
+
+                <!-- Left aligned check answers button -->
+                <div class="mt-6 flex justify-start">
+                    <button id="btn-chk-5" class="vintage-button" onclick="checkActivity(5, 'keyword', this)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- Activity 6 -->
+            <div class="activity-section" id="sec-6">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 6: Writing an Article</h3>
+                <p class="mb-2">Write an article for the local newspaper about Sir Charles Baskerville’s death.</p>
+                <ul class="list-disc pl-6 mb-4 text-sm space-y-1">
+                    <li><strong>Heading:</strong> Keep this short and try to use words that start with the same sounds.</li>
+                    <li>Think of answers to Wh- questions (Who, What, When, Where, Why, How) for your intro.</li>
+                    <li>Divide the article into short paragraphs.</li>
+                    <li>Include facts, not opinions. Include quotes from witnesses.</li>
+                </ul>
+                <textarea id="act6-text" rows="8" class="vintage-textarea" placeholder="Start writing your article here..."></textarea>
+            </div>
+
+            <!-- Activity 7 -->
+            <div class="activity-section" id="sec-7">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 7: Cliffhangers</h3>
+                <p class="mb-4">The Hound of the Baskervilles was serialized. Chapters ended with a cliffhanger to encourage readers to buy the next edition.</p>
+                <p class="mb-4 font-bold">What happens next? Make notes and present your ideas. End with a cliffhanger.</p>
+                <textarea id="act7-text" rows="6" class="vintage-textarea" placeholder="Write your ideas and cliffhanger here..."></textarea>
+            </div>
+
+            <!-- Activity 8 -->
+            <div class="activity-section" id="sec-8">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 8: Video Summary</h3>
+                <div class="bg-black p-2 rounded mb-4 w-full md:w-3/4 mx-auto">
+                    <video src="video1.mp4" controls class="w-full"></video>
+                    <p class="text-white text-center text-xs mt-1">(video1.mp4)</p>
+                </div>
+                <p class="mb-2 font-bold">Watch the video and write a summary.</p>
+                <textarea id="act8-text" rows="5" class="vintage-textarea" placeholder="Your summary..."></textarea>
+            </div>
+
+            <!-- Activity 9 -->
+            <div class="activity-section" id="sec-9">
+                <h3 class="text-2xl vintage-title border-b border-[#2C1A12] inline-block mb-4">Activity 9: Reflection</h3>
+                <p class="mb-4 font-bold">Reflect on what you learned and write what you understood. <br><span class="font-normal italic text-sm">(This part is not graded, but will be included in your PDF)</span></p>
+                <textarea id="act9-text" rows="6" class="vintage-textarea" placeholder="I learned that..."></textarea>
+            </div>
+
+        </div> <!-- End Content Area -->
+
+        <!-- Navigation & Submission (Updated structurally to guarantee left/right alignments) -->
+        <div class="mt-8 pt-4 border-t-2 border-[#2C1A12] flex justify-between items-center w-full">
+            <div>
+                <button id="btn-back" class="vintage-button bg-[#8B0000] border-none" onclick="navigate(-1)" style="display:none;"><i class="fa-solid fa-arrow-left mr-2"></i>Back</button>
+            </div>
+            <div>
+                <button id="btn-next" class="vintage-button" onclick="navigate(1)">Next<i class="fa-solid fa-arrow-right ml-2"></i></button>
+                <button id="btn-submit" class="vintage-button bg-[#2E4C3B] border-none" onclick="submitWorksheet()" style="display:none;">Submit & Generate PDF<i class="fa-solid fa-file-pdf ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- On-Screen Results Modal -->
+    <div id="results-modal" class="hidden fixed inset-0 bg-black bg-opacity-80 items-center justify-center z-[9999] p-4">
+        <div class="bg-[#F4EBE1] border-4 border-double border-[#2C1A12] p-8 max-w-lg w-full text-center relative rounded shadow-2xl">
+            <h2 class="text-3xl font-bold font-serif mb-4">Results</h2>
+            <div class="text-5xl font-bold text-[#8B6914] mb-4" id="final-score-display">0%</div>
+            <p id="feedback-message" class="text-lg italic mb-6"></p>
+            
+            <div class="w-48 h-48 mx-auto mb-6 relative">
+                <canvas id="screen-chart"></canvas>
+            </div>
+            
+            <p id="pdf-status-text" class="text-sm mb-6 font-bold text-[#8B0000] animate-pulse">Generating your PDF... Please wait.</p>
+            <button id="close-modal-btn" onclick="closeModal()" class="vintage-button hidden">Close & Review Worksheet</button>
+        </div>
+    </div>
+
+    <!-- Hidden PDF Container -->
+    <div id="pdf-wrapper" style="position: absolute; left: -9999px; top: -9999px; width: 800px; background-color: white;">
+        <div id="pdf-container">
+            <div class="pdf-header text-center">
+                <p class="pdf-whatsapp-note">Send PDF results by WhatsApp to Mr. Rocha to get credit: 33-3497-1997</p>
+                <h1 class="text-4xl font-bold font-serif mb-2">Mr. Rocha’s English Class</h1>
+                <h2 class="text-2xl text-[#8B6914] italic mb-4">The Hound of the Baskervilles - Worksheet Results</h2>
+                
+                <div class="flex justify-between items-end border-t border-b border-black py-2 my-4 font-bold">
+                    <div class="text-left">
+                        <p>Student: <span id="pdf-name" class="text-[#8B0000]"></span></p>
+                        <p>Date: <span id="pdf-date" class="text-[#8B0000]"></span></p>
+                    </div>
+                    <div class="text-right text-2xl">
+                        Score: <span id="pdf-score" class="text-[#2E4C3B]"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart goes here -->
+            <div class="flex justify-center my-6">
+                <img id="pdf-chart-img" style="width:250px; height:250px;" />
+            </div>
+
+            <!-- Cloned Content Wrapper -->
+            <div id="pdf-content-wrapper"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = 1;
+        const totalSections = 9;
+        
+        // Tracking scores for Activities 1, 3, 4, 5
+        let scores = {
+            1: { total: 5, correct: 0, checked: false },
+            3: { total: 6, correct: 0, checked: false },
+            4: { total: 6, correct: 0, checked: false },
+            5: { total: 5, correct: 0, checked: false }
+        };
+
+        function updateProgress() {
+            const progress = ((currentSection - 1) / (totalSections - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').innerText = `${Math.round(progress)}%`;
+
+            document.getElementById('btn-back').style.display = currentSection === 1 ? 'none' : 'inline-block';
+            
+            if(currentSection === totalSections) {
+                document.getElementById('btn-next').style.display = 'none';
+                document.getElementById('btn-submit').style.display = 'inline-block';
+            } else {
+                document.getElementById('btn-next').style.display = 'inline-block';
+                document.getElementById('btn-submit').style.display = 'none';
+            }
+        }
+
+        function navigate(direction) {
+            if (direction === 1 && currentSection === 1) {
+                if (!document.getElementById('studentName').value || !document.getElementById('studentDate').value) {
+                    alert("Please enter your name and date before proceeding.");
+                    return;
+                }
+            }
+
+            document.getElementById(`sec-${currentSection}`).classList.remove('active');
+            currentSection += direction;
+            document.getElementById(`sec-${currentSection}`).classList.add('active');
+            updateProgress();
+        }
+
+        function checkActivity(actNum, type, buttonEl) {
+            if(scores[actNum].checked) return; // Prevent re-checking
+            
+            let correctCount = 0;
+            const container = document.getElementById(`act${actNum}-questions`);
+            const inputs = container.querySelectorAll('input, select');
+            
+            inputs.forEach(input => {
+                const userAnswer = input.value.trim().toLowerCase();
+                const expected = input.getAttribute('data-answer');
+                const feedbackSpan = document.getElementById(`fb-${input.id}`);
+                
+                let isCorrect = false;
+
+                if(type === 'exact') {
+                    if(userAnswer === expected.toLowerCase()) isCorrect = true;
+                } else if (type === 'keyword') {
+                    const keywords = expected.split('|');
+                    isCorrect = keywords.some(kw => userAnswer.includes(kw.toLowerCase()));
+                }
+
+                if(isCorrect) {
+                    input.classList.add('correct-answer');
+                    feedbackSpan.innerHTML = '<i class="fa-solid fa-check text-green"></i> Correct';
+                    feedbackSpan.classList.add('text-green');
+                    correctCount++;
+                } else {
+                    input.classList.add('incorrect-answer');
+                    feedbackSpan.innerHTML = `<i class="fa-solid fa-xmark text-red"></i> Incorrect. Expected keyword/answer related to: <b>${expected.replace(/\|/g, ' or ')}</b>`;
+                    feedbackSpan.classList.add('text-red');
+                }
+                
+                // Lock input
+                input.disabled = true;
+            });
+
+            scores[actNum].correct = correctCount;
+            scores[actNum].checked = true;
+
+            // Disable check button safely
+            if(buttonEl) {
+                buttonEl.disabled = true;
+                buttonEl.innerText = "Answers Checked";
+            }
+        }
+
+        function calculateFinalScore() {
+            let totalPossible = 0;
+            let totalCorrect = 0;
+            for(let key in scores) {
+                totalPossible += scores[key].total;
+                totalCorrect += scores[key].correct;
+            }
+            return {
+                correct: totalCorrect,
+                total: totalPossible,
+                percentage: Math.round((totalCorrect / totalPossible) * 100)
+            };
+        }
+
+        function renderChart(canvasId, percentage) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            
+            let existingChart = Chart.getChart(canvasId); 
+            if (existingChart) {
+                existingChart.destroy();
+            }
+
+            return new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [percentage, 100 - percentage],
+                        backgroundColor: ['#2E4C3B', '#8B0000'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        async function submitWorksheet() {
+            // Disable button to prevent double-clicks
+            const submitBtn = document.getElementById('btn-submit');
+            submitBtn.disabled = true;
+
+            const name = document.getElementById('studentName').value || "Anonymous";
+            const date = document.getElementById('studentDate').value || new Date().toLocaleDateString();
+            
+            // Auto-grade any sections the user skipped clicking 'Check Answers' for
+            if (!scores[1].checked) checkActivity(1, 'keyword', document.getElementById('btn-chk-1'));
+            if (!scores[3].checked) checkActivity(3, 'exact', document.getElementById('btn-chk-3'));
+            if (!scores[4].checked) checkActivity(4, 'exact', document.getElementById('btn-chk-4'));
+            if (!scores[5].checked) checkActivity(5, 'keyword', document.getElementById('btn-chk-5'));
+
+            const results = calculateFinalScore();
+            
+            // Populate Modal Text
+            document.getElementById('final-score-display').innerText = `${results.percentage}%`;
+            let feedback = "";
+            if(results.percentage >= 90) feedback = "Excellent work, detective! Holmes would be proud.";
+            else if(results.percentage >= 70) feedback = "Good job! A solid investigation.";
+            else feedback = "You might need to review the case files again. Keep practicing!";
+            document.getElementById('feedback-message').innerText = feedback;
+            
+            // Reset Modal Status UI
+            document.getElementById('pdf-status-text').innerText = "Generating your PDF... Please wait.";
+            document.getElementById('pdf-status-text').className = "text-sm mb-6 font-bold text-[#8B0000] animate-pulse";
+            document.getElementById('close-modal-btn').classList.add('hidden');
+
+            // Explicitly show the modal using Tailwind classes
+            const modal = document.getElementById('results-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // CRITICAL FIX: Use setTimeout cascading to let the browser visually paint the Modal and Chart
+            // *before* the heavy PDF generation process blocks the main UI thread.
+            setTimeout(() => {
+                renderChart('screen-chart', results.percentage);
+
+                setTimeout(() => {
+                    generatePdfBackgroundProcess(name, date, results);
+                }, 800); // 800ms delay gives the user a second to read their score before lag hits
+
+            }, 50);
+        }
+
+        function generatePdfBackgroundProcess(name, date, results) {
+            // Prepare PDF text content
+            document.getElementById('pdf-name').innerText = name;
+            document.getElementById('pdf-date').innerText = date;
+            document.getElementById('pdf-score').innerText = `${results.percentage}% (${results.correct}/${results.total})`;
+
+            // Generate temporary chart instantly for PDF conversion
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 400; tempCanvas.height = 400;
+            tempCanvas.style.position = 'absolute';
+            tempCanvas.style.left = '-9999px';
+            document.body.appendChild(tempCanvas);
+            
+            new Chart(tempCanvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [results.percentage, 100 - results.percentage],
+                        backgroundColor: ['#2E4C3B', '#8B0000'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    animation: false, 
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+            
+            setTimeout(() => {
+                document.getElementById('pdf-chart-img').src = tempCanvas.toDataURL('image/png');
+                document.body.removeChild(tempCanvas);
+                buildPdfBody();
+            }, 100);
+        }
+
+        function buildPdfBody() {
+            const wrapper = document.getElementById('pdf-content-wrapper');
+            wrapper.innerHTML = ''; // Clear previous contents
+
+            // Extract main content HTML
+            const originalContent = document.getElementById('worksheet-content').cloneNode(true);
+            
+            // Ensure all sections are visible in clone
+            const sections = originalContent.querySelectorAll('.activity-section');
+            sections.forEach(sec => {
+                sec.style.display = 'block';
+                sec.classList.add('pdf-section');
+                sec.classList.remove('activity-section', 'active');
+            });
+
+            // Convert inputs and textareas to readable text elements for the PDF
+            const allInputs = originalContent.querySelectorAll('input[type="text"], textarea, select');
+            allInputs.forEach(input => {
+                const span = document.createElement('div');
+                span.className = 'pdf-answer';
+                span.innerText = "User Answer: " + (input.value || "Not answered");
+                input.parentNode.replaceChild(span, input);
+            });
+
+            // Remove interactive buttons and multimedia controls
+            const buttons = originalContent.querySelectorAll('button');
+            buttons.forEach(btn => btn.remove());
+
+            const media = originalContent.querySelectorAll('audio, video, .fa-headphones');
+            media.forEach(m => m.remove());
+
+            wrapper.appendChild(originalContent);
+
+            // Execute PDF generation and update the Modal UI on completion
+            const opt = {
+                margin:       10,
+                filename:     `The_Hound_of_Baskervilles_${document.getElementById('studentName').value.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(document.getElementById('pdf-container')).save().then(() => {
+                // Let the user know the PDF finished and let them dismiss the modal
+                const statusText = document.getElementById('pdf-status-text');
+                statusText.innerText = "PDF Downloaded Successfully!";
+                statusText.classList.remove('animate-pulse', 'text-[#8B0000]');
+                statusText.classList.add('text-[#2E4C3B]');
+                
+                document.getElementById('close-modal-btn').classList.remove('hidden');
+                document.getElementById('btn-submit').disabled = false;
+            });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('results-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Initialize display functionality
+        updateProgress();
+    </script>
+</body>
+</html>
